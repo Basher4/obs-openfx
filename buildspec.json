@@ -33,13 +33,13 @@
     },
     "platformConfig": {
         "macos": {
-            "bundleId": "com.example.plugintemplate-for-obs"
+            "bundleId": "github.basher4.obs-openfx"
         }
     },
-    "name": "plugintemplate-for-obs",
-    "displayName": "Plugin Template for OBS",
-    "version": "1.0.0",
-    "author": "Your Name Here",
-    "website": "https://example.com",
-    "email": "me@example.com"
+    "name": "basher4-ofx-host",
+    "displayName": "OpenFX Host inside OBS",
+    "version": "0.0.1",
+    "author": "Basher4",
+    "website": "",
+    "email": ""
 }
