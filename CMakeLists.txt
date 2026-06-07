@@ -52,6 +52,8 @@ add_library(openfx_headers INTERFACE)
 target_include_directories(openfx_headers INTERFACE ${openfx_SOURCE_DIR}/include)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE openfx_headers)
 
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.cpp)
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.cpp
+        src/ofx_async_source.h src/ofx_async_source.cpp
+)
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
