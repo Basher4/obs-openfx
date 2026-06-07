@@ -1,54 +1,39 @@
-project(obs-openfx)
+cmake_minimum_required(VERSION 3.28...3.30)
 
-add_library(obs-openfx MODULE)
-add_library(OBS::openfx ALIAS obs-openfx)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/bootstrap.cmake" NO_POLICY_SCOPE)
 
-target_link_libraries(obs-openfx PRIVATE OBS::libobs)
+project(${_name} VERSION ${_version})
 
-find_package(Qt6 REQUIRED COMPONENTS Core)
-target_link_libraries(obs-openfx PRIVATE Qt6::Core)
+option(ENABLE_FRONTEND_API "Use obs-frontend-api for UI functionality" OFF)
+option(ENABLE_QT "Use Qt functionality" OFF)
 
-set_target_properties(obs-openfx PROPERTIES FOLDER "plugins")
+include(compilerconfig)
+include(defaults)
+include(helpers)
 
-set(MODULE_DESCRIPTION "OBS OpenFX Host")
+add_library(${CMAKE_PROJECT_NAME} MODULE)
 
-file(GLOB OFX_HEADER_FILES "include/openfx/*.h")
-source_group("Header Files\\openfx" FILES ${OFX_HEADER_FILES})
+find_package(libobs REQUIRED)
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::libobs)
 
-file(GLOB obs-openfx_SOURCES "src/*.cpp")
-file(GLOB obs-openfx_HEADERS "src/*.h")
-source_group("Source Files" FILES ${obs-openfx_SOURCES})
-source_group("Header Files" FILES ${obs-openfx_HEADERS})
+if(ENABLE_FRONTEND_API)
+  find_package(obs-frontend-api REQUIRED)
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::obs-frontend-api)
+endif()
 
-file(GLOB obs-openfx-ofx_SOURCES "src/ofx/*.cpp")
-file(GLOB obs-openfx_ofx_HEADERS "src/ofx/*.h")
-source_group("Source Files\\ofx" FILES ${obs-openfx-ofx_SOURCES})
-source_group("Header Files\\ofx" FILES ${obs-openfx_ofx_HEADERS})
+if(ENABLE_QT)
+  find_package(Qt6 COMPONENTS Widgets Core)
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Qt6::Core Qt6::Widgets)
+  target_compile_options(
+    ${CMAKE_PROJECT_NAME}
+    PRIVATE $<$<C_COMPILER_ID:Clang,AppleClang>:-Wno-quoted-include-in-framework-header -Wno-comma>
+  )
+  set_target_properties(
+    ${CMAKE_PROJECT_NAME}
+    PROPERTIES AUTOMOC ON AUTOUIC ON AUTORCC ON
+  )
+endif()
 
-file(GLOB obs-openfx-suites_SOURCES "src/ofx/suites/*.cpp")
-file(GLOB obs-openfx-suites_HEADERS "src/ofx/suites/*.h")
-source_group("Source Files\\ofx\\suites" FILES ${obs-openfx-suites_SOURCES})
-source_group("Header Files\\ofx\\suites" FILES ${obs-openfx-suites_HEADERS})
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.c)
 
-file(GLOB obs-openfx-image-effect_SOURCES "src/ofx/image-effect/*.cpp")
-file(GLOB obs-openfx-image-effect_HEADERS "src/ofx/image-effect/*.h")
-source_group("Source Files\\ofx\\image-effect" FILES ${obs-openfx-image-effect_SOURCES})
-source_group("Header Files\\ofx\\image-effect" FILES ${obs-openfx-image-effect_HEADERS})
-
-set(obs-openfx_PROJECT_FILES ${obs-openfx_SOURCES} ${obs-openfx_HEADERS}
-                             ${obs-openfx-ofx_SOURCES} ${obs-openfx_ofx_HEADERS}
-                             ${obs-openfx-suites_SOURCES} ${obs-openfx-suites_HEADERS}
-                             ${obs-openfx-image-effect_SOURCES} ${obs-openfx-image-effect_HEADERS})
-
-target_include_directories(obs-openfx PRIVATE include src)
-target_sources(obs-openfx PRIVATE
-    ${obs-openfx_PLUGIN_SRC}
-    ${obs-openfx_PROJECT_FILES}
-    ${OFX_HEADER_FILES}
-)
-
-target_compile_definitions(
-  obs-openfx PRIVATE UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS
-                   _CRT_NONSTDC_NO_WARNINGS)
-
-setup_plugin_target(obs-openfx data)
+set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})

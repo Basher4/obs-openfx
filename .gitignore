@@ -1,34 +1,29 @@
-.vscode/
+# Exclude everything
+/*
 
-# Prerequisites
-*.d
+# Except for default project files
+!/.idea
+!/.idea/**
+!/.github
+!/build-aux
+!/cmake
+!/data
+!/src
+!.clang-format
+!.gersemirc
+!.gitignore
+!buildspec.json
+!CMakeLists.txt
+!CMakePresets.json
+!CLION_VS2026.md
+!LICENSE
+!README.md
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Exclude lock files
+*.lock.json
 
-# Precompiled Headers
-*.gch
-*.pch
+# Exclude macOS legacy resource forks
+.DS_Store
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
+# Exclude CMake build number cache
+/cmake/.CMakeBuildNumber
