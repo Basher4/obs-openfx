@@ -11,7 +11,9 @@ include(compilerconfig)
 include(defaults)
 include(helpers)
 
-add_library(${CMAKE_PROJECT_NAME} MODULE)
+add_library(${CMAKE_PROJECT_NAME} MODULE
+        src/ofx/plugin_cache.h)
+
 
 find_package(libobs REQUIRED)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::libobs)
@@ -54,6 +56,15 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE openfx_headers)
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.cpp
         src/ofx_async_source.h src/ofx_async_source.cpp
+        src/ofx/plugin_cache.h src/ofx/plugin_cache.cpp
 )
+
+if(WIN32)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/ofx/plugin_cache_windows.cpp)
+elseif(APPLE OR UNIX)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/ofx/plugin_cache_unix.cpp)
+else()
+    message(FATAL_ERROR "Unsupported platform for OFX plugin cache")
+endif()
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})

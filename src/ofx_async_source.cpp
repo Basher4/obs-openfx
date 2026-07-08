@@ -1,6 +1,10 @@
 #include "ofx_async_source.h"
 
+#include "ofx/plugin_cache.h"
+
 namespace {
+ofx::PluginCache s_PluginCache;
+
 struct ofx_async_source {
 	obs_source_t *source;
 };
@@ -31,6 +35,8 @@ const char *ofx_get_name(void *)
 
 void *ofx_create(obs_data_t *, obs_source_t *source)
 {
+    s_PluginCache.Initialize();
+
     return new ofx_async_source{source};
 }
 
