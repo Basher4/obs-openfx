@@ -54,6 +54,8 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE openfx_headers)
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.cpp
         src/ofx_async_source.h src/ofx_async_source.cpp
+        src/ofx/plugin/binary.h src/ofx/plugin/binary.cpp
+        src/ofx/plugin/image_effect_plugin.h src/ofx/plugin/image_effect_plugin.cpp
 )
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
